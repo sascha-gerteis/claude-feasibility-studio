@@ -37,3 +37,27 @@ models/*/
 dashboard/node_modules/
 dashboard/dist/
 dashboard/server/dist/
+
+# Additional confidentiality: disable all source-document subpaths by default
+inputs/source_documents/**
+!inputs/source_documents/.gitkeep
+# Arbitrary project archives/source exports must never be committed
+*.xls
+*.xlsx
+*.pdf
+*.docx
+*.zip
+*.7z
+*.rar
+*.dwg
+*.dxf
+*.rvt
+*.skp
+*.ifc
+*.csv
+!templates/*.csv
+!research_methods/*.csv
+# Private run artifacts or ad-hoc upload and workspaces
+private/
+workspaces/
+data_room/
