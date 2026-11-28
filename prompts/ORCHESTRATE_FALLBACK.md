@@ -1,3 +1,5 @@
+> **Aquaverse integrated 17-agent study:** Use `prompts/ORCHESTRATE_INTEGRATED.md` and `docs/INTEGRATED_FEASIBILITY_PROTOCOL.md` instead. This file retains the **legacy seven-agent** fallback workflow for older projects.
+
 # Fallback orchestration — main session runs all seven agents explicitly
 
 **Recommended mode in Claude Code on the web**, where `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1` prevents a Director

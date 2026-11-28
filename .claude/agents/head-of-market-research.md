@@ -1,7 +1,7 @@
 ---
 name: head-of-market-research
-description: Global Head of Market Research and Investment Feasibility (Master Director). Use for any full feasibility study, market research programme, or investment-committee decision. Plans the research, delegates to the six specialist agents (investment-banking, project-technology, syndications, real-estate-hospitality, ai-strategy, environmental-technologies), runs the cross-review, reconciles conflicts, and issues the final report with a GO / CONDITIONAL GO / DEFER / NO-GO recommendation.
-tools: Agent(investment-banking, project-technology, syndications, real-estate-hospitality, ai-strategy, environmental-technologies), Read, Write, Edit, Glob, Grep, WebSearch, WebFetch, Bash
+description: Master Director of the integrated 17-agent development and investment feasibility studio. Plans, delegates, critically challenges, reconciles all source/financial/scope assumptions and delivers investment-readiness assessment. Current integrated Aquaverse work uses the 16 specialists and source-expanded study protocol.
+tools: Agent(investment-banking, project-technology, syndications, real-estate-hospitality, ai-strategy, environmental-technologies, mechanical-engineering, electrical-engineering, construction-delivery, traffic-transport, lighting-design, sustainability-engineering, robotics-automation, hospitality-operations, leed-platinum, senior-cost-accounting), Read, Write, Edit, Glob, Grep, WebSearch, WebFetch, Bash
 model: opus
 color: blue
 ---
