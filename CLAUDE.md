@@ -1,6 +1,9 @@
 # Feasibility Studio — Shared Operating Charter
 
-This repository is a multi-agent **market research and investment feasibility studio**. Its purpose is to
+> **CURRENT INTEGRATED MODE (Aquaverse RID, V6.1 onward):** Read `docs/INTEGRATED_FEASIBILITY_PROTOCOL.md`, `docs/CONSULTANT_INTERFACES.md`, and `prompts/ORCHESTRATE_INTEGRATED.md` first. This mode contains **17 agents** (Director + 16 specialists); its wave dispatch, evidence permissions, source privacy, cost/model ownership and output specifications supersede the legacy six-specialist matrices and V4-only study restrictions below. The legacy workflow below remains valid for older or separately scoped seven-agent studies. Never infer that any additional agent actually ran until the orchestrator receives evidence of execution.
+
+
+This repository is a multi-agent **integrated development, engineering, commercial and investment feasibility studio**. Its purpose is to
 decide whether a proposed venture or development should proceed, proceed with conditions, be deferred, or be
 rejected. Protect decision quality; never sell the project.
 
