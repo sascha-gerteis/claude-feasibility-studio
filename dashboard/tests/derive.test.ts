@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildTasks, deriveStudy, parseVerdict } from "../shared/derive";
+import { AGENT_ORDER, TECHNICAL_SPECIALISTS, buildTasks, deriveStudy, parseVerdict } from "../shared/derive";
 import { parseCsv } from "../shared/csv";
 import type { DocumentMeta, DocumentRec, StudioEvent, StudySummary } from "../shared/types";
 
@@ -13,6 +13,23 @@ const derive = (events: StudioEvent[], docs: DocumentRec[] = []) =>
 const doc = (path: string, content = "x"): DocumentRec => ({ study: "t", path, sha256: "a".repeat(64), size: content.length, updatedAt: "2026-11-15T10:59:00Z", versions: 1, content });
 
 describe("status derivation from recorded events", () => {
+  it("shows the explicit 17-agent roster without inventing activity", () => {
+    const roster = [...AGENT_ORDER, ...TECHNICAL_SPECIALISTS];
+    const state = derive([ev("study.activate", "00:00", { data: { consultancy_mode: "integrated", agent_roster: roster } })]);
+    expect(state.agents.map(a => a.name)).toEqual(roster);
+    expect(state.agents.every(a => a.status === "Idle")).toBe(true);
+    expect(state.stages.find(s => s.key === "independent-research")!.evidence).toHaveLength(16);
+    expect(state.stages.find(s => s.key === "cross-review")!.evidence.some(e => e.path.includes("senior-cost-accounting"))).toBe(true);
+  });
+  it("does not retrofit new global agent definitions into historical studies", () => {
+    const defs = [{ name: "mechanical-engineering", title: "Mechanical", description: "", model: "sonnet", color: "", tools: "" }];
+    expect(deriveStudy(study, [], [], [], defs).agents.map(a => a.name)).toEqual(AGENT_ORDER);
+  });
+  it("recognizes actual new-agent assignments in pre-roster studies", () => {
+    const state = derive([ev("task.assign", "00:00", { agent: "mechanical-engineering", data: { stage: "independent-research", title: "Cooling load check" } })]);
+    expect(state.agents.find(a => a.name === "mechanical-engineering")?.status).toBe("Waiting");
+    expect(state.agents).toHaveLength(8);
+  });
   it("is Idle with no events — never invents activity", () => {
     const s = derive([]);
     expect(s.agents).toHaveLength(7);

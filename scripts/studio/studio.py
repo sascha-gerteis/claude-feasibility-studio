@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Feasibility Studio operator CLI (standard library only).
 
-  study start <slug> --name NAME [--location LOC] [--kind study|validation]
+  study start <slug> --name NAME [--location LOC] [--kind study|validation] [--mode legacy|integrated]
   study stop                       stop recording (events after this are not captured)
   study current                    show the active study
   assign <agent> --stage STAGE --title TITLE    record an assigned (outstanding) task
@@ -41,11 +41,21 @@ def study_start(a: argparse.Namespace) -> None:
     cur = S.active_study()
     if cur and cur["slug"] != a.slug:
         die(f"study '{cur['slug']}' is active; run 'study stop' first")
+    mode = a.mode or (cur.get("consultancy_mode", "legacy") if cur else "legacy")
+    if cur and mode != cur.get("consultancy_mode", "legacy"):
+        die("cannot change the roster of an active study; start a new versioned study")
+    roster = cur.get("agent_roster") if cur else None
+    if not roster:
+        roster = S.configured_agent_names() if mode == "integrated" else list(S.LEGACY_AGENTS)
+    if mode == "integrated" and (len(roster) < 17 or not set(S.LEGACY_AGENTS).issubset(roster)):
+        die("integrated agent definitions incomplete; run scripts/validate_agents.py")
     S.STATE.mkdir(parents=True, exist_ok=True)
-    info = {"slug": a.slug, "name": a.name, "location": a.location, "kind": a.kind, "activated_at": S.now()}
+    info = {"slug": a.slug, "name": a.name, "location": a.location, "kind": a.kind, "activated_at": S.now(),
+            "consultancy_mode": mode, "agent_roster": roster}
     S.ACTIVE.write_text(json.dumps(info, indent=2), "utf-8")
     S.append_outbox(a.slug, [S.make_event(a.slug, "study.activate",
-                                          data={"name": a.name, "location": a.location, "kind": a.kind})])
+                                          data={"name": a.name, "location": a.location, "kind": a.kind,
+                                                "consultancy_mode": mode, "agent_roster": roster})])
     print(f"active study: {a.slug}")
     print(push_registry())
     sent, docs, err = S.flush(a.slug, timeout=10, block=True)
@@ -69,8 +79,9 @@ def current(_: argparse.Namespace) -> None:
 
 def assign(a: argparse.Namespace) -> None:
     cur = S.active_study() or die("no active study")
-    if a.agent not in S.AGENTS:
-        die(f"unknown agent {a.agent}; expected one of {', '.join(S.AGENTS)}")
+    roster = cur.get("agent_roster", S.LEGACY_AGENTS)
+    if a.agent not in roster or a.agent not in S.configured_agent_names():
+        die(f"agent {a.agent} is not configured for this study; expected one of {', '.join(roster)}")
     stage = S.parse_stage(f"[stage:{a.stage}]") or die(f"unknown stage {a.stage}; use {', '.join(S.STAGES)}")
     S.append_outbox(cur["slug"], [S.make_event(cur["slug"], "task.assign", agent=a.agent,
                                                data={"stage": stage, "title": a.title})])
@@ -161,6 +172,7 @@ def main() -> None:
     st = sub.add_parser("study").add_subparsers(dest="sub", required=True)
     s1 = st.add_parser("start"); s1.add_argument("slug"); s1.add_argument("--name", required=True)
     s1.add_argument("--location"); s1.add_argument("--kind", choices=["study", "validation"], default="study")
+    s1.add_argument("--mode", choices=["legacy", "integrated"], help="legacy seven or integrated consultancy; defaults to legacy for new studies")
     s1.set_defaults(fn=study_start)
     st.add_parser("stop").set_defaults(fn=study_stop)
     st.add_parser("current").set_defaults(fn=current)
