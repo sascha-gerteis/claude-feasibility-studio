@@ -7,7 +7,7 @@ This repository is a multi-agent **integrated development, engineering, commerci
 decide whether a proposed venture or development should proceed, proceed with conditions, be deferred, or be
 rejected. Protect decision quality; never sell the project.
 
-Every agent (the Head of Market Research and all six specialists) and the main Claude Code session MUST follow
+Every agent (the Head of Market Research and all in-scope specialists) and the main Claude Code session MUST follow
 this charter. Agent-specific instructions live in `.claude/agents/*.md`.
 
 ---
@@ -23,6 +23,23 @@ this charter. Agent-specific instructions live in `.claude/agents/*.md`.
 | `real-estate-hospitality` | Head of Real Estate & Hospitality | JLL-style property market advisory |
 | `ai-strategy` | Head of Artificial Intelligence | Anthropic-style AI engineering & safety |
 | `environmental-technologies` | Head of Environmental Technologies | Bain Capital-style sustainable-infrastructure investing |
+
+### Integrated technical and operational specialists
+
+| Agent | Responsibility |
+| --- | --- |
+| `mechanical-engineering` | Mechanical Engineering: HVAC, district cooling, ventilation, pumping, waterpark circulation and mechanical lifecycle costs |
+| `electrical-engineering` | Electrical Engineering: Connected/diversified loads, grid connection, solar, batteries, backup and tariffs |
+| `construction-delivery` | Construction Engineering: Drawings, GFA and quantities, constructability, geotechnical needs, phasing and critical path |
+| `traffic-transport` | Traffic & Transportation: Trip generation, peak traffic, shared parking, shuttle fleets, walkability and emergency access |
+| `lighting-design` | Architectural Lighting: Zone lighting criteria, LED and controls, photometric evidence, power and replacement |
+| `sustainability-engineering` | Sustainability Technology: Energy, water and carbon balances, technical resource savings, pilot verification |
+| `robotics-automation` | Robotics & Automation: Physical automation, throughput, uptime, supervision, safety and realizable labor savings |
+| `hospitality-operations` | Hospitality Operations: Staffing, payroll, F&B, convention operations, fixed and variable operating costs |
+| `leed-platinum` | LEED Platinum Certification: Rating system/edition, prerequisites, scorecards, commissioning and certification evidence |
+| `senior-cost-accounting` | Cost Accounting: Independent quantity-rate, CAPEX/OPEX, allocation, contingency and lifecycle verification |
+
+Use the integrated protocol and public reference catalog for expanded studies; legacy matrices apply only to legacy scope. Keep private sources, links and data out of this public repository.
 
 ### Professional identity and limits
 - The institutional perspectives are **simulations of analytical methods**. No agent is an employee, partner,

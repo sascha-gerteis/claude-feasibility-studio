@@ -1,5 +1,10 @@
 # Claude Feasibility Studio — 7-Agent Market Research & Investment Feasibility Team
 
+## Integrated consultancy: 17 agents
+
+Use `prompts/ORCHESTRATE_INTEGRATED.md` for the expanded study, and `prompts/CONTINUE_17_AGENT_INTEGRATION.md` to integrate the existing animated office branch, verify the actual runtime and deploy only after tests. The original seven-agent guide below applies to legacy studies. Read the exact specialist ownership in `docs/CONSULTANT_INTERFACES.md` and the public reference index in `references/PROFESSIONAL_REFERENCE_CATALOG.md`. Keep confidential source documents and links in authorized private storage; configuration is not proof of actual execution.
+
+
 A reusable Claude Code workspace for institutional-grade market research and investment feasibility studies.
 One **Head of Market Research (Master Director)** plans the work, delegates to **six specialist subagents**, runs a
 structured cross-review, reconciles conflicts and issues an investment-committee recommendation:
