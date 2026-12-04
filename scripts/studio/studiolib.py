@@ -31,10 +31,11 @@ ACTIVE = STATE / "active_study.json"
 CONFIG = STATE / "config.json"
 TOKEN_FILE = STATE / "ingest_token"
 
-AGENTS = [
+LEGACY_AGENTS = [
     "head-of-market-research", "investment-banking", "project-technology", "syndications",
     "real-estate-hospitality", "ai-strategy", "environmental-technologies",
 ]
+AGENTS = LEGACY_AGENTS  # backward-compatible legacy roster
 STAGES = ["document-analysis", "independent-research", "cross-review",
           "financial-validation", "final-report", "ic-decision"]
 STAGE_ALIASES = {
@@ -267,3 +268,9 @@ def agent_registry() -> list[dict]:
         if a:
             out.append(a)
     return out
+
+
+def configured_agent_names() -> list[str]:
+    """Discover project-level definitions while retaining the original ordering."""
+    names = {a["name"] for a in agent_registry() if re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", a["name"])}
+    return [a for a in LEGACY_AGENTS if a in names] + sorted(names - set(LEGACY_AGENTS))

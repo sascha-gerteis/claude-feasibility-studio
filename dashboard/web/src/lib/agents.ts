@@ -28,6 +28,16 @@ export const AGENT_META: Record<string, { role: string; perspective: string; foc
     role: "Head of Environmental Technologies", perspective: "Bain Capital-style",
     focus: "Energy, water, waste, resilience, permitting, green finance",
   },
+  "mechanical-engineering": { role: "Senior Mechanical Engineering Consultant", perspective: "Engineering & Infrastructure", focus: "HVAC, district cooling, water systems and mechanical lifecycle" },
+  "electrical-engineering": { role: "Senior Electrical Engineering Consultant", perspective: "Engineering & Infrastructure", focus: "Grid, diversified electrical loads, PV, batteries and backup" },
+  "construction-delivery": { role: "Senior Construction Engineering Consultant", perspective: "Engineering & Infrastructure", focus: "Constructability, quantities, site works, phasing and critical path" },
+  "traffic-transport": { role: "Traffic & Transportation Consultant", perspective: "Engineering & Infrastructure", focus: "Traffic, parking, shuttle and pedestrian access" },
+  "lighting-design": { role: "Architectural Lighting Consultant", perspective: "Engineering & Infrastructure", focus: "Lighting design criteria, controls, power and maintenance" },
+  "sustainability-engineering": { role: "Sustainability Technology Consultant", perspective: "Technology, Sustainability & Operations", focus: "Water/energy balances, carbon and technical resource savings" },
+  "robotics-automation": { role: "Robotics & Automation Consultant", perspective: "Technology, Sustainability & Operations", focus: "Physical automation, productivity, safety and lifecycle" },
+  "hospitality-operations": { role: "Hospitality Operations Consultant", perspective: "Technology, Sustainability & Operations", focus: "Departmental staffing, payroll and operational performance" },
+  "leed-platinum": { role: "LEED Platinum Certification Consultant", perspective: "Technology, Sustainability & Operations", focus: "Rating systems, prerequisites, scorecards and evidence" },
+  "senior-cost-accounting": { role: "Senior Cost Accounting Consultant", perspective: "Investment & Commercial Advisory", focus: "Independent CAPEX/OPEX, cost codes, rates and allocations" },
 };
 
 export const STAGE_LABEL: Record<string, string> = {

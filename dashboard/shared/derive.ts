@@ -14,6 +14,7 @@ export const SPECIALISTS = [
   "real-estate-hospitality", "ai-strategy", "environmental-technologies",
 ] as const;
 export const AGENT_ORDER = [DIRECTOR, ...SPECIALISTS];
+export const TECHNICAL_SPECIALISTS = ["mechanical-engineering","electrical-engineering","construction-delivery","traffic-transport","lighting-design","sustainability-engineering","robotics-automation","hospitality-operations","leed-platinum","senior-cost-accounting"] as const;
 
 /** CLAUDE.md §5 cross-review matrix: reviewer -> targets. */
 export const CROSS_REVIEW: Record<string, string[]> = {
@@ -23,6 +24,53 @@ export const CROSS_REVIEW: Record<string, string[]> = {
   "real-estate-hospitality": ["investment-banking", "syndications"],
   "ai-strategy": ["project-technology", "real-estate-hospitality"],
   "environmental-technologies": ["syndications", "ai-strategy"],
+};
+
+export const INTEGRATED_CROSS_REVIEW: Record<string, string[]> = {
+  "mechanical-engineering": [
+    "electrical-engineering",
+    "sustainability-engineering"
+  ],
+  "electrical-engineering": [
+    "mechanical-engineering",
+    "lighting-design"
+  ],
+  "construction-delivery": [
+    "project-technology",
+    "traffic-transport"
+  ],
+  "traffic-transport": [
+    "construction-delivery"
+  ],
+  "lighting-design": [
+    "electrical-engineering",
+    "leed-platinum"
+  ],
+  "sustainability-engineering": [
+    "environmental-technologies",
+    "mechanical-engineering"
+  ],
+  "robotics-automation": [
+    "ai-strategy",
+    "hospitality-operations"
+  ],
+  "hospitality-operations": [
+    "real-estate-hospitality",
+    "robotics-automation"
+  ],
+  "leed-platinum": [
+    "sustainability-engineering"
+  ],
+  "senior-cost-accounting": [
+    "investment-banking",
+    "construction-delivery"
+  ],
+  "investment-banking": [
+    "senior-cost-accounting"
+  ],
+  "real-estate-hospitality": [
+    "hospitality-operations"
+  ]
 };
 
 export const STAGES: { key: StageKey; label: string; evidence: string[] }[] = [
@@ -269,6 +317,17 @@ export function deriveStudy(
   const docMap = new Map(docContents.map((d) => [d.path, d]));
   const present = new Set(docMetas.map((d) => d.path));
   const defMap = new Map(defs.map((d) => [d.name, d]));
+  // The explicit roster is configuration, not execution. Preserve historical scope.
+  const activation = [...events].reverse().find((e) => e.type === "study.activate" && Array.isArray(e.data?.agent_roster));
+  const declared = activation?.data?.agent_roster;
+  const roster = Array.isArray(declared) ? declared.filter((name): name is string => typeof name === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name)) : [];
+  const known = new Set<string>([...AGENT_ORDER, ...TECHNICAL_SPECIALISTS, ...defMap.keys(), ...roster]);
+  const order = [...new Set([DIRECTOR, ...(roster.length ? roster : AGENT_ORDER), ...tasks.map(t => t.agent).filter(name => known.has(name))])];
+  const scope = order.filter(name => name !== DIRECTOR);
+  const scoped = new Set<string>(scope);
+  const isIntegrated = scope.some(name => (TECHNICAL_SPECIALISTS as readonly string[]).includes(name));
+  const reviewEntries = [...Object.entries(CROSS_REVIEW), ...(isIntegrated ? Object.entries(INTEGRATED_CROSS_REVIEW) : [])];
+  const reviewPaths = [...new Set(reviewEntries.flatMap(([reviewer, targets]) => scoped.has(reviewer) ? targets.filter(target => scoped.has(target)).map(target => `research/cross-review/${reviewer}__on__${target}.md`) : []))];
   const disagreements = disagreementsFrom(docMap, present);
 
   // Sessions
@@ -314,7 +373,7 @@ export function deriveStudy(
     }
   }
 
-  const agents: AgentState[] = AGENT_ORDER.map((name) => {
+  const agents: AgentState[] = order.map((name) => {
     const def = defMap.get(name) ?? FALLBACK_DEF(name);
     const mine = tasks.filter((t) => t.agent === name);
     const running = mine.filter((t) => t.state === "running");
@@ -386,14 +445,15 @@ export function deriveStudy(
     // A failure is outstanding only if the same agent has no later completed task in this stage.
     const unresolvedFail = st.some((t) => FAILED.includes(t.state) &&
       !st.some((o) => o.agent === t.agent && o.state === "completed" && (o.endedAt ?? "") > (t.endedAt ?? "")));
-    const evidence = s.evidence.map((p) => ({ path: p, present: present.has(p) }));
+    const expected = s.key === "independent-research" ? scope.map(name => `research/${name}/findings.md`) : s.key === "cross-review" ? reviewPaths : s.evidence;
+    const evidence = expected.map((p) => ({ path: p, present: present.has(p) }));
     const have = evidence.filter((x) => x.present).length;
     let status: StageStatus = "Not started";
     let reason = "No tasks or deliverables recorded for this stage";
     if (unresolvedFail) { status = "Attention"; reason = "A task in this stage failed or was stopped and has not been re-run successfully"; }
     else if (counts.active) { status = "In progress"; reason = `${counts.active} agent run(s) in progress`; }
     else if (counts.assigned) { status = "Waiting"; reason = `${counts.assigned} task(s) assigned or dispatched, not yet started`; }
-    else if (have === evidence.length && (s.key !== "ic-decision" || verdict.verdict)) { status = "Completed"; reason = `All ${evidence.length} expected deliverable(s) recorded`; }
+    else if (evidence.length > 0 && have === evidence.length && (s.key !== "ic-decision" || verdict.verdict)) { status = "Completed"; reason = `All ${evidence.length} expected deliverable(s) recorded`; }
     else if (have || counts.completed) { status = "In progress"; reason = `${have} of ${evidence.length} expected deliverable(s) recorded`; }
     return { key: s.key, label: s.label, status, reason, tasks: counts, evidence, verdict: s.key === "ic-decision" ? verdict.verdict : undefined };
   });

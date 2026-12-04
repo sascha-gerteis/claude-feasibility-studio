@@ -19,7 +19,8 @@ except ImportError:  # pragma: no cover
 ROOT = Path(__file__).resolve().parents[1]
 DIRECTOR = "head-of-market-research"
 SPECIALISTS = ["investment-banking", "project-technology", "syndications",
-               "real-estate-hospitality", "ai-strategy", "environmental-technologies"]
+               "real-estate-hospitality", "ai-strategy", "environmental-technologies",
+               "mechanical-engineering", "electrical-engineering", "construction-delivery", "traffic-transport", "lighting-design", "sustainability-engineering", "robotics-automation", "hospitality-operations", "leed-platinum", "senior-cost-accounting"]
 AGENTS = [DIRECTOR] + SPECIALISTS
 KNOWN_FIELDS = {"name", "description", "tools", "disallowedTools", "model", "permissionMode", "maxTurns",
                 "autoCompactWindow", "skills", "mcpServers", "hooks", "memory", "background", "omitClaudeMd",
@@ -38,6 +39,9 @@ REQUIRED_FILES = [
     "templates/disagreement_log.csv",
     "prompts/START_FULL_STUDY.md", "prompts/START_MARKET_SCAN.md", "prompts/CHALLENGE_ROUND.md",
     "prompts/ORCHESTRATE_FALLBACK.md", "prompts/SMOKE_TEST_DELEGATION.md",
+    "prompts/ORCHESTRATE_INTEGRATED.md", "prompts/CONTINUE_17_AGENT_INTEGRATION.md",
+    "references/PROFESSIONAL_REFERENCE_CATALOG.md", "docs/CONSULTANT_INTERFACES.md",
+    "docs/INTEGRATED_FEASIBILITY_PROTOCOL.md", "templates/CONSULTANT_FINDINGS_TEMPLATE.md",
 ]
 REQUIRED_DIRS = ["inputs/source_documents", "inputs/confidential", "research/00_director/task_briefs",
                  "research/cross-review", "models", "outputs", "templates", "prompts"] + \
